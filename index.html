@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1ea">
+  <title>План на сегодня — прототип #Sekta</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#24222b;background:#f5f1ea;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}
+    .shell{max-width:1100px;margin:auto;padding:22px 20px 80px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:56px}
+    .wordmark{font-size:20px;font-weight:800;letter-spacing:-.05em}.badge{border:1px solid #d6cfc4;border-radius:99px;padding:8px 12px;font-size:12px;color:#5d5962}
+    .hero{max-width:830px;margin-bottom:36px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:12px;color:#805441}
+    h1{font-size:clamp(39px,7.2vw,82px);letter-spacing:-.06em;line-height:1.02;margin:12px 0 19px;font-weight:780}
+    .intro{font-size:clamp(17px,2.3vw,22px);line-height:1.45;max-width:720px;color:#55515b;margin:0}
+    .main-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);align-items:start;gap:26px}
+    .panel{background:#fff;border:1px solid #e5ded4;border-radius:25px;box-shadow:0 8px 32px rgba(43,32,25,.045);padding:clamp(20px,3vw,32px)}
+    h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;line-height:1.1;margin:0 0 7px}.sub{color:#6a6570;line-height:1.5;margin:0 0 26px}
+    fieldset{border:0;padding:0;margin:0 0 25px;min-width:0}legend{font-weight:750;font-size:16px;margin-bottom:12px}.options{display:flex;flex-wrap:wrap;gap:9px}
+    .option{position:relative}.option input{position:absolute;opacity:0;width:1px;height:1px}.option span{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid #d9d2c9;border-radius:14px;padding:11px 15px;line-height:1.15;background:#fff;transition:.15s ease;text-align:center}
+    .option input:checked+span{background:#313045;border-color:#313045;color:white}.option input:focus-visible+span{outline:3px solid #d58460;outline-offset:3px}.option:hover span{border-color:#847f89}
+    .flags{border-top:1px solid #ebe6de;padding-top:21px;margin-top:-2px}.flag{display:flex;align-items:flex-start;gap:11px;line-height:1.4;margin:10px 0;color:#48434d}.flag input{width:19px;height:19px;accent-color:#313045;flex:none;margin:1px 0 0}
+    .primary,.secondary,.text-button{border:0;border-radius:13px;min-height:48px;padding:12px 17px;font-weight:700}.primary{background:#e98868;color:#261d24}.primary:hover{background:#e27856}.secondary{background:#eeece7;color:#2b2a36}.secondary:hover{background:#e2ded7}.text-button{padding:10px 0;background:transparent;color:#514e5b;text-decoration:underline}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+    .result{background:#302f44;color:#fff;min-height:470px}.result h2{font-size:clamp(28px,3.3vw,38px)}.result .sub,.result .muted{color:#d1cfda}.result .eyebrow{color:#f0ad91}.result .primary{background:#f4b99e}.result .secondary{background:#504e63;color:white}.result .secondary:hover{background:#605e75}
+    .result .steps{padding-left:20px;line-height:1.5;margin:17px 0}.steps li{margin:0 0 10px;padding-left:3px}.material{background:#454458;border:1px solid #646176;border-radius:17px;padding:17px;margin-top:21px}.material strong{display:block;margin-bottom:6px}.material p{margin:0 0 12px;line-height:1.45;color:#e3e0e8}.note{border-left:3px solid #f4b99e;padding-left:12px;margin:20px 0;line-height:1.45}
+    .empty{display:flex;flex-direction:column;justify-content:center;min-height:370px}.empty-icon{font-size:43px;margin-bottom:13px}.empty p{max-width:350px}
+    .all{margin-top:54px}.all h2{margin-bottom:9px}.scenario-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:21px}.scenario{display:block;width:100%;text-align:left;border:1px solid #ded6cd;border-radius:18px;background:#fff;padding:18px;min-height:123px;color:inherit}.scenario:hover,.scenario:focus-visible{border-color:#e98868;outline:0;box-shadow:0 0 0 2px #e98868}.scenario small{display:block;color:#815d4c;font-weight:700;margin-bottom:11px}.scenario strong{display:block;line-height:1.3;font-size:16px}
+    footer{margin-top:45px;border-top:1px solid #ddd6cd;padding-top:20px;color:#625c63;line-height:1.5;font-size:14px}
+    dialog{border:0;border-radius:22px;max-width:min(530px,calc(100vw - 32px));padding:27px;box-shadow:0 22px 70px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(23,23,33,.5)}dialog h2{font-size:26px}dialog p{line-height:1.55;color:#54505a}.dialog-actions{text-align:right}
+    [hidden]{display:none!important}
+    @media(max-width:790px){header{margin-bottom:35px}.main-grid{grid-template-columns:1fr}.result{min-height:0}.scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.shell{padding:17px 14px 55px}header{align-items:flex-start}.badge{max-width:185px;text-align:center}.panel{border-radius:19px;padding:20px}.scenario-grid{grid-template-columns:1fr}.scenario{min-height:92px}.option span{padding:10px 12px;min-height:44px;font-size:14px}.actions button{width:100%}.result .actions button{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><div class="wordmark">#sekta</div><div class="badge">Кликабельный прототип · материалы пока заглушки</div></header>
+    <main>
+      <section class="hero" aria-labelledby="page-title"><div class="eyebrow">Навигатор для реального дня</div><h1 id="page-title">Какой план подойдёт сегодня?</h1><p class="intro">Выбери запрос, время и силы. Покажем один готовый сценарий для движения, еды, привычек или отдыха. К выбору можно вернуться в любой момент.</p></section>
+      <div class="main-grid">
+        <form class="panel" id="navigator">
+          <h2>Сегодня мне нужно…</h2><p class="sub">Три коротких выбора — и план готов.</p>
+          <fieldset><legend>1. Что сейчас важно?</legend><div class="options">
+            <label class="option"><input name="need" type="radio" value="move" checked><span>Подвигаться</span></label>
+            <label class="option"><input name="need" type="radio" value="food"><span>Решить вопрос с едой</span></label>
+            <label class="option"><input name="need" type="radio" value="habit"><span>Не потерять привычку</span></label>
+            <label class="option"><input name="need" type="radio" value="leisure"><span>Побыть с близкими</span></label>
+            <label class="option"><input name="need" type="radio" value="rest"><span>Отдохнуть</span></label>
+          </div></fieldset>
+          <fieldset><legend>2. Сколько времени есть?</legend><div class="options">
+            <label class="option"><input name="time" type="radio" value="5"><span>До 5 минут</span></label>
+            <label class="option"><input name="time" type="radio" value="15" checked><span>5–15 минут</span></label>
+            <label class="option"><input name="time" type="radio" value="30"><span>Больше 15 минут</span></label>
+          </div></fieldset>
+          <fieldset><legend>3. Что сейчас занимает день?</legend><div class="options">
+            <label class="option"><input name="context" type="radio" value="work" checked><span>Работа и созвоны</span></label>
+            <label class="option"><input name="context" type="radio" value="family"><span>Дети, питомец, близкие</span></label>
+            <label class="option"><input name="context" type="radio" value="corporate"><span>Корпоратив</span></label>
+            <label class="option"><input name="context" type="radio" value="changed"><span>Планы изменились</span></label>
+            <label class="option"><input name="context" type="radio" value="ordinary"><span>Обычный день</span></label>
+          </div></fieldset>
+          <fieldset id="energy-field"><legend>4. Сколько сейчас сил?</legend><div class="options">
+            <label class="option"><input name="energy" type="radio" value="low"><span>Мало</span></label>
+            <label class="option"><input name="energy" type="radio" value="medium" checked><span>Как обычно</span></label>
+            <label class="option"><input name="energy" type="radio" value="high"><span>Много</span></label>
+          </div></fieldset>
+          <div class="flags"><label class="flag"><input id="pain" type="checkbox"><span>Что-то болит — сейчас не хочу получать тренировку</span></label><label class="flag"><input id="sleepy" type="checkbox"><span>Не хватает сна и хочется отдохнуть</span></label></div>
+          <div class="actions"><button class="primary" type="submit">Показать мой план</button><button class="text-button" id="reset" type="button">Сбросить выбор</button></div>
+        </form>
+        <section class="panel result" id="result" aria-live="polite" aria-label="Готовый сценарий"><div class="empty"><div class="empty-icon" aria-hidden="true">✳</div><div class="eyebrow">Твой сценарий</div><h2>Начнём с сегодняшнего дня</h2><p class="sub">Отметь, что важно сейчас. Здесь появится конкретный план, который можно изменить или сохранить.</p></div></section>
+      </div>
+      <section class="all" aria-labelledby="all-title"><div class="eyebrow">На любой случай</div><h2 id="all-title">Посмотреть ситуации сразу</h2><p class="sub">Выбери карточку, если уже знаешь, что ищешь. Навигатор сверху всегда подберёт сценарий по твоим ответам.</p><div class="scenario-grid" id="scenario-list"></div></section>
+    </main>
+    <footer>Прототип: тренировки, рецепты, лекции и ссылки пока обозначены заглушками. Рекомендации и материалы для публикации будут отобраны из текстов и библиотеки #Sekta.</footer>
+  </div>
+  <dialog id="material-dialog"><h2 id="dialog-title">Материал</h2><p id="dialog-copy"></p><div class="dialog-actions"><button class="secondary" id="close-dialog" type="button">Вернуться к плану</button></div></dialog>
+  <script>
+  (() => {
+    const form = document.querySelector('#navigator');
+    const result = document.querySelector('#result');
+    const energyField = document.querySelector('#energy-field');
+    const dialog = document.querySelector('#material-dialog');
+    const presets = [
+      {id:'work',tag:'Движение · работа',title:'День из созвонов',need:'move',context:'work',time:'5'},
+      {id:'strength',tag:'Движение · 15 минут',title:'Есть время и силы',need:'move',context:'ordinary',time:'15',energy:'medium'},
+      {id:'soft',tag:'Движение · мало сил',title:'После работы хочется замедлиться',need:'move',context:'ordinary',time:'15',energy:'low'},
+      {id:'dynamic',tag:'Движение · много сил',title:'Хочется подвигаться активнее',need:'move',context:'ordinary',time:'15',energy:'high'},
+      {id:'familyMove',tag:'Движение · близкие',title:'Отдельного окна нет',need:'move',context:'family',time:'15'},
+      {id:'pantry',tag:'Еда · продукты дома',title:'Дома мало продуктов',need:'food',context:'ordinary',time:'15'},
+      {id:'familyFood',tag:'Еда · общий ужин',title:'Нужно накормить всех',need:'food',context:'family',time:'30'},
+      {id:'corporate',tag:'Праздник · три шага',title:'Сегодня корпоратив',need:'food',context:'corporate',time:'15'},
+      {id:'planB',tag:'Привычки · план Б',title:'Планы внезапно изменились',need:'habit',context:'changed',time:'5'},
+      {id:'week',tag:'Привычки · неделя',title:'Впереди загруженная неделя',need:'habit',context:'ordinary',time:'15'},
+      {id:'leisure',tag:'Досуг · вместе',title:'Хочется побыть с близкими',need:'leisure',context:'family',time:'30'},
+      {id:'rest',tag:'Отдых · без гонки',title:'Сейчас важнее восстановить силы',need:'rest',context:'ordinary',time:'30',energy:'low'},
+      {id:'pain',tag:'Движение · пауза',title:'При боли выбираем паузу',need:'move',context:'ordinary',time:'15',pain:true}
+    ];
+    const materials = {
+      work:['Пауза для движения','Здесь будет готовый материал #Sekta для короткой паузы между рабочими задачами.'],
+      strength:['Силовая тренировка до 15 минут','Здесь будет ссылка на существующую короткую силовую тренировку из библиотеки #Sekta.'],
+      soft:['Мягкая тренировка до 15 минут','Здесь будет ссылка на существующую мягкую тренировку или мобильность из библиотеки #Sekta.'],
+      dynamic:['Более активная тренировка до 15 минут','Здесь будет ссылка на существующую динамичную тренировку из библиотеки #Sekta.'],
+      pantry:['Домашняя кладовая и рецепт','Здесь будут продукты из материалов #Sekta и готовый рецепт с ингредиентами и шагами.'],
+      familyFood:['Рецепт для общего ужина','Здесь будет готовый рецепт #Sekta для общего ужина с ингредиентами и шагами.'],
+      habit:['Инструмент для привычки','Здесь будет подходящий готовый материал #Sekta о привычках.'],
+      corporate:['Сценарий корпоратива','Здесь будут ссылки на готовые материалы #Sekta, если они подходят к шагам «до», «во время», «после».']
+    };
+    let alternatives = [], alternativeIndex = 0, current = null;
+    const q = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
+    const v = () => ({need:q('need'),time:q('time'),context:q('context'),energy:q('energy'),pain:document.querySelector('#pain').checked,sleepy:document.querySelector('#sleepy').checked});
+    const placeholder = (key) => ({key,label:materials[key][0],description:materials[key][1]});
+    const genericRest = (sleepy) => ({title:sleepy?'Сегодня можно выбрать сон или отдых':'Сейчас можно выбрать паузу',tag:'Отдых',lead:'У тебя есть время, а сил мало. План на сегодня может состоять из отдыха.',steps:['Оставь свободное время для отдыха или сна, если это возможно.','Вернись к навигатору в другой день и выбери действие по состоянию.'],fallback:'Даже если полноценно отдохнуть сейчас не получается, тренировку можно перенести.',asset:null});
+    function choose(a){
+      if(a.need==='move' && a.pain) return ['pain'];
+      if(a.context==='corporate') return ['corporate'];
+      if((a.need==='move'||a.need==='rest') && a.energy==='low' && a.sleepy) return ['rest','soft'];
+      if(a.need==='rest') return ['rest','week'];
+      if(a.need==='food') return a.context==='family'?['familyFood','pantry']:['pantry','familyFood'];
+      if(a.need==='habit') return a.context==='changed'?['planB','week']:['week','planB'];
+      if(a.need==='leisure') return ['leisure','familyMove'];
+      if(a.context==='family') return ['familyMove','soft','strength'];
+      if(a.context==='changed') return ['planB','work','soft'];
+      if(a.time==='5') return ['work','familyMove','planB'];
+      if(a.energy==='low') return ['soft','rest','work'];
+      if(a.energy==='high') return ['dynamic','strength','work'];
+      return ['strength','dynamic','soft'];
+    }
+    function scenario(id,a){
+      switch(id){
+        case 'pain': return {title:'Тренировку сейчас не подбираем',tag:'Пауза',lead:'При боли навигатор не будет предлагать тренировку через боль.',steps:['Отложи выбор тренировки.','Если хочешь, вернись к другим разделам: еда, досуг или отдых.'],fallback:'Можно изменить ответы и посмотреть другой сценарий позже.',asset:null};
+        case 'rest': return genericRest(a.sleepy);
+        case 'corporate': return {title:'Корпоратив: до, во время, после',tag:'Праздник',lead:'Один план на три момента — открой нужный сейчас.',steps:['До: поешь как обычно и реши, есть ли сегодня место для тренировки или удобнее перенести её.','Во время: выбирай еду по вкусу и самочувствию, общайся и двигайся, если хочется.','После: возвращайся к обычному ритму; отдых или мягкое движение выбирай по самочувствию.'],fallback:'Не нужно «отрабатывать» вечер тренировкой.',asset:placeholder('corporate')};
+        case 'work': return {title:'Пауза между созвонами',tag:'Движение · работа',lead:'Отдельное свободное окно сейчас не нужно.',steps:['Выбери один переход между рабочими задачами.','После него открой короткую паузу для движения из готовых материалов.','Посмотри, удобно ли повторить это в похожий день.'],fallback:'Если переход сорвался, выбери следующий — план не нужно начинать заново.',asset:placeholder('work')};
+        case 'strength': return {title:'Короткая силовая',tag:'Движение · обычный запас сил',lead:'У тебя есть время для одной тренировки до 15 минут.',steps:['Открой готовую силовую тренировку.','Выбери удобный для себя темп.','После занятия отметь, подходит ли тебе такой формат.'],fallback:'Если времени стало меньше, вернись к навигатору и выбери «до 5 минут».',asset:placeholder('strength')};
+        case 'soft': return {title:'Мягкое движение',tag:'Движение · мало сил',lead:'Можно выбрать спокойный формат до 15 минут.',steps:['Открой готовую мягкую тренировку или мобильность.','Ориентируйся на самочувствие в процессе.','Если сегодня хочется отдыха, перенеси тренировку.'],fallback:'При сильной усталости можно выбрать отдых вместо тренировки.',asset:placeholder('soft')};
+        case 'dynamic': return {title:'Хочется двигаться активнее',tag:'Движение · много сил',lead:'Готовый более динамичный вариант до 15 минут.',steps:['Открой короткую динамичную тренировку.','Выбери комфортный темп.','Сохрани сценарий, если захочешь повторить.'],fallback:'Если обстоятельства изменились, выбери мягкий вариант или паузу.',asset:placeholder('dynamic')};
+        case 'familyMove': return {title:'Движение внутри общего дня',tag:'Движение · близкие',lead:'Отдельное время бывает сложно найти, когда есть общие дела.',steps:['Посмотри, какая прогулка или совместный выход уже есть в планах.','Предложи близким пойти вместе или используй часть пути для движения.','Вернись сюда в следующий занятый день.'],fallback:'Если прогулки сегодня нет, можно выбрать другое доступное время.',asset:null};
+        case 'pantry': return {title:'Когда дома мало продуктов',tag:'Еда · кладовая',lead:'План — открыть подборку и выбрать один готовый рецепт.',steps:['Посмотри список продуктов, которые удобно иметь дома.','Выбери рецепт из готовой библиотеки #Sekta.','Проверь ингредиенты и шаги в карточке рецепта.'],fallback:'Если нужных продуктов нет, открой другой вариант еды.',asset:placeholder('pantry')};
+        case 'familyFood': return {title:'Ужин для всех',tag:'Еда · общий стол',lead:'Нужен рецепт, который можно приготовить для себя и близких.',steps:['Открой подборку рецептов общего ужина.','Выбери готовый рецепт из материалов #Sekta.','Проверь ингредиенты и шаги перед готовкой.'],fallback:'Если времени стало меньше, попробуй сценарий «Домашняя кладовая».',asset:placeholder('familyFood')};
+        case 'planB': return {title:'Когда план изменился',tag:'Привычки · план Б',lead:'Определи посильный следующий шаг вместо попытки догнать прежний план.',steps:['Назови действие, которое не получилось сегодня.','Составь связку: «Если [ситуация], то я [посильное действие]».','Выбери, когда вернуться к исходному плану.'],fallback:'Один изменившийся день не требует начинать всё заново.',asset:placeholder('habit')};
+        case 'week': return {title:'План на загруженную неделю',tag:'Привычки · планирование',lead:'Собери несколько вариантов под разные дни.',steps:['Выбери одно окно, когда возможно движение.','Сохрани запасной вариант на день, когда планы изменятся.','Подбери подходящий сценарий еды или отдыха.'],fallback:'Вернись в навигатор при изменении обстоятельств.',asset:placeholder('habit')};
+        default: return {title:'Побыть вместе',tag:'Досуг · близкие',lead:'Выбери совместное действие, которое вписывается в сегодняшний день.',steps:['Предложи близким прогулку или время вместе.','Выбери удобный для всех момент.','Проверь, нужен ли тебе отдельный отдых после этого.'],fallback:'Если общие планы отменились, вернись и выбери отдых для себя.',asset:null};
+      }
+    }
+    function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function render(id,a){
+      current={id,a,plan:scenario(id,a)};
+      const p=current.plan;
+      result.innerHTML=`<div class="eyebrow">${escapeHTML(p.tag)}</div><h2>${escapeHTML(p.title)}</h2><p class="sub">${escapeHTML(p.lead)}</p><ol class="steps">${p.steps.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol><p class="note">${escapeHTML(p.fallback)}</p>${p.asset?`<div class="material"><strong>${escapeHTML(p.asset.label)}</strong><p>Материал пока обозначен заглушкой. Кнопка открывает описание нужного контента.</p><button class="primary" type="button" data-action="material">Посмотреть материал</button></div>`:''}<div class="actions">${alternatives.length>1?'<button class="secondary" type="button" data-action="alternative">Другой вариант</button>':''}<button class="secondary" type="button" data-action="save">Сохранить план</button><button class="text-button" type="button" data-action="edit">Изменить ответы</button></div><p class="muted" id="feedback" role="status"></p>`;
+      result.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function setForm(a){for(const field of ['need','time','context','energy']){const el=form.querySelector(`input[name="${field}"][value="${a[field]}"]`);if(el)el.checked=true;}document.querySelector('#pain').checked=!!a.pain;document.querySelector('#sleepy').checked=!!a.sleepy;updateEnergy();}
+    function updateEnergy(){energyField.hidden=q('need')!=='move'&&q('need')!=='rest';}
+    form.addEventListener('change',updateEnergy);
+    form.addEventListener('submit',e=>{e.preventDefault();const a=v();alternatives=choose(a);alternativeIndex=0;render(alternatives[0],a);});
+    document.querySelector('#reset').addEventListener('click',()=>{form.reset();updateEnergy();result.innerHTML='<div class="empty"><div class="empty-icon" aria-hidden="true">✳</div><div class="eyebrow">Твой сценарий</div><h2>Начнём с сегодняшнего дня</h2><p class="sub">Отметь, что важно сейчас. Здесь появится конкретный план, который можно изменить или сохранить.</p></div>';form.scrollIntoView({behavior:'smooth'});});
+    result.addEventListener('click',e=>{
+      const action=e.target.closest('[data-action]')?.dataset.action;if(!action||!current)return;
+      if(action==='material'&&current.plan.asset){document.querySelector('#dialog-title').textContent=current.plan.asset.label;document.querySelector('#dialog-copy').textContent=current.plan.asset.description;dialog.showModal();}
+      if(action==='alternative'){alternativeIndex=(alternativeIndex+1)%alternatives.length;render(alternatives[alternativeIndex],current.a);}
+      if(action==='save'){try{const saved=JSON.parse(localStorage.getItem('sekta-demo-plans')||'[]');saved.unshift({id:current.id,title:current.plan.title,at:new Date().toISOString()});localStorage.setItem('sekta-demo-plans',JSON.stringify(saved.slice(0,10)));document.querySelector('#feedback').textContent='План сохранён в этом браузере.';}catch{document.querySelector('#feedback').textContent='Не удалось сохранить план в этом браузере.';}}
+      if(action==='edit')form.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    document.querySelector('#scenario-list').innerHTML=presets.map(p=>`<button class="scenario" type="button" data-id="${p.id}"><small>${escapeHTML(p.tag)}</small><strong>${escapeHTML(p.title)}</strong></button>`).join('');
+    document.querySelector('#scenario-list').addEventListener('click',e=>{const id=e.target.closest('[data-id]')?.dataset.id;const preset=presets.find(p=>p.id===id);if(!preset)return;const a={...v(),...preset,pain:!!preset.pain,sleepy:!!preset.sleepy};setForm(a);alternatives=[id,...choose(a).filter(s=>s!==id)];alternativeIndex=0;render(id,a);});
+    updateEnergy();
+  })();
+  </script>
+</body>
+</html>
