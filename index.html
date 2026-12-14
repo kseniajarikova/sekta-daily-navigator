@@ -22,7 +22,7 @@
     .option input:checked+span{background:#313045;border-color:#313045;color:white}.option input:focus-visible+span{outline:3px solid #d58460;outline-offset:3px}.option:hover span{border-color:#847f89}
     .flags{border-top:1px solid #ebe6de;padding-top:21px;margin-top:-2px}.flag{display:flex;align-items:flex-start;gap:11px;line-height:1.4;margin:10px 0;color:#48434d}.flag input{width:19px;height:19px;accent-color:#313045;flex:none;margin:1px 0 0}
     .primary,.secondary,.text-button{border:0;border-radius:13px;min-height:48px;padding:12px 17px;font-weight:700}.primary{background:#e98868;color:#261d24}.primary:hover{background:#e27856}.secondary{background:#eeece7;color:#2b2a36}.secondary:hover{background:#e2ded7}.text-button{padding:10px 0;background:transparent;color:#514e5b;text-decoration:underline}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
-    .result{background:#302f44;color:#fff;min-height:470px}.result h2{font-size:clamp(28px,3.3vw,38px)}.result .sub,.result .muted{color:#d1cfda}.result .eyebrow{color:#f0ad91}.result .primary{background:#f4b99e}.result .secondary{background:#504e63;color:white}.result .secondary:hover{background:#605e75}
+    .result{background:#302f44;color:#fff;min-height:470px}.result h2{font-size:clamp(28px,3.3vw,38px)}.result .sub,.result .muted{color:#d1cfda}.result .eyebrow{color:#f0ad91}.result .primary{background:#f4b99e}.result .secondary{background:#504e63;color:white}.result .secondary:hover{background:#605e75}.result .text-button{color:#f0edf5}
     .result .steps{padding-left:20px;line-height:1.5;margin:17px 0}.steps li{margin:0 0 10px;padding-left:3px}.material{background:#454458;border:1px solid #646176;border-radius:17px;padding:17px;margin-top:21px}.material strong{display:block;margin-bottom:6px}.material p{margin:0 0 12px;line-height:1.45;color:#e3e0e8}.note{border-left:3px solid #f4b99e;padding-left:12px;margin:20px 0;line-height:1.45}
     .empty{display:flex;flex-direction:column;justify-content:center;min-height:370px}.empty-icon{font-size:43px;margin-bottom:13px}.empty p{max-width:350px}
     .all{margin-top:54px}.all h2{margin-bottom:9px}.scenario-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:21px}.scenario{display:block;width:100%;text-align:left;border:1px solid #ded6cd;border-radius:18px;background:#fff;padding:18px;min-height:123px;color:inherit}.scenario:hover,.scenario:focus-visible{border-color:#e98868;outline:0;box-shadow:0 0 0 2px #e98868}.scenario small{display:block;color:#815d4c;font-weight:700;margin-bottom:11px}.scenario strong{display:block;line-height:1.3;font-size:16px}
@@ -40,7 +40,7 @@
       <section class="hero" aria-labelledby="page-title"><div class="eyebrow">Навигатор для реального дня</div><h1 id="page-title">Какой план подойдёт сегодня?</h1><p class="intro">Выбери запрос, время и силы. Покажем один готовый сценарий для движения, еды, привычек или отдыха. К выбору можно вернуться в любой момент.</p></section>
       <div class="main-grid">
         <form class="panel" id="navigator">
-          <h2>Сегодня мне нужно…</h2><p class="sub">Три коротких выбора — и план готов.</p>
+          <h2>Сегодня мне нужно…</h2><p class="sub">Несколько коротких выборов — и план готов.</p>
           <fieldset><legend>1. Что сейчас важно?</legend><div class="options">
             <label class="option"><input name="need" type="radio" value="move" checked><span>Подвигаться</span></label>
             <label class="option"><input name="need" type="radio" value="food"><span>Решить вопрос с едой</span></label>
@@ -71,6 +71,7 @@
         <section class="panel result" id="result" aria-live="polite" aria-label="Готовый сценарий"><div class="empty"><div class="empty-icon" aria-hidden="true">✳</div><div class="eyebrow">Твой сценарий</div><h2>Начнём с сегодняшнего дня</h2><p class="sub">Отметь, что важно сейчас. Здесь появится конкретный план, который можно изменить или сохранить.</p></div></section>
       </div>
       <section class="all" aria-labelledby="all-title"><div class="eyebrow">На любой случай</div><h2 id="all-title">Посмотреть ситуации сразу</h2><p class="sub">Выбери карточку, если уже знаешь, что ищешь. Навигатор сверху всегда подберёт сценарий по твоим ответам.</p><div class="scenario-grid" id="scenario-list"></div></section>
+      <section class="all" aria-labelledby="saved-title"><div class="eyebrow">Можно вернуться позже</div><h2 id="saved-title">Мои сохранённые планы</h2><p class="sub">Планы хранятся только в этом браузере.</p><div class="scenario-grid" id="saved-list"></div></section>
     </main>
     <footer>Прототип: тренировки, рецепты, лекции и ссылки пока обозначены заглушками. Рекомендации и материалы для публикации будут отобраны из текстов и библиотеки #Sekta.</footer>
   </div>
@@ -110,13 +111,13 @@
     const q = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
     const v = () => ({need:q('need'),time:q('time'),context:q('context'),energy:q('energy'),pain:document.querySelector('#pain').checked,sleepy:document.querySelector('#sleepy').checked});
     const placeholder = (key) => ({key,label:materials[key][0],description:materials[key][1]});
-    const genericRest = (sleepy) => ({title:sleepy?'Сегодня можно выбрать сон или отдых':'Сейчас можно выбрать паузу',tag:'Отдых',lead:'У тебя есть время, а сил мало. План на сегодня может состоять из отдыха.',steps:['Оставь свободное время для отдыха или сна, если это возможно.','Вернись к навигатору в другой день и выбери действие по состоянию.'],fallback:'Даже если полноценно отдохнуть сейчас не получается, тренировку можно перенести.',asset:null});
+    const genericRest = (a) => ({title:a.sleepy?'Сегодня можно выбрать сон или отдых':'Сейчас можно выбрать паузу',tag:'Отдых',lead:a.time==='5'?'На паузу сейчас есть несколько минут. Сон можно выбрать, когда появится возможность.':'У тебя есть время, а сил мало. План на сегодня может состоять из отдыха.',steps:['Оставь доступное время для отдыха или сна, если это возможно.','Вернись к навигатору в другой день и выбери действие по состоянию.'],fallback:'Даже если полноценно отдохнуть сейчас не получается, тренировку можно перенести.',asset:null});
     function choose(a){
       if(a.need==='move' && a.pain) return ['pain'];
-      if(a.context==='corporate') return ['corporate'];
       if((a.need==='move'||a.need==='rest') && a.energy==='low' && a.sleepy) return ['rest','soft'];
       if(a.need==='rest') return ['rest','week'];
-      if(a.need==='food') return a.context==='family'?['familyFood','pantry']:['pantry','familyFood'];
+      if(a.context==='corporate') return ['corporate'];
+      if(a.need==='food') return a.context==='family' && a.time!=='5'?['familyFood','pantry']:['pantry','familyFood'];
       if(a.need==='habit') return a.context==='changed'?['planB','week']:['week','planB'];
       if(a.need==='leisure') return ['leisure','familyMove'];
       if(a.context==='family') return ['familyMove','soft','strength'];
@@ -129,10 +130,10 @@
     function scenario(id,a){
       switch(id){
         case 'pain': return {title:'Тренировку сейчас не подбираем',tag:'Пауза',lead:'При боли навигатор не будет предлагать тренировку через боль.',steps:['Отложи выбор тренировки.','Если хочешь, вернись к другим разделам: еда, досуг или отдых.'],fallback:'Можно изменить ответы и посмотреть другой сценарий позже.',asset:null};
-        case 'rest': return genericRest(a.sleepy);
+        case 'rest': return genericRest(a);
         case 'corporate': return {title:'Корпоратив: до, во время, после',tag:'Праздник',lead:'Один план на три момента — открой нужный сейчас.',steps:['До: поешь как обычно и реши, есть ли сегодня место для тренировки или удобнее перенести её.','Во время: выбирай еду по вкусу и самочувствию, общайся и двигайся, если хочется.','После: возвращайся к обычному ритму; отдых или мягкое движение выбирай по самочувствию.'],fallback:'Не нужно «отрабатывать» вечер тренировкой.',asset:placeholder('corporate')};
         case 'work': return {title:'Пауза между созвонами',tag:'Движение · работа',lead:'Отдельное свободное окно сейчас не нужно.',steps:['Выбери один переход между рабочими задачами.','После него открой короткую паузу для движения из готовых материалов.','Посмотри, удобно ли повторить это в похожий день.'],fallback:'Если переход сорвался, выбери следующий — план не нужно начинать заново.',asset:placeholder('work')};
-        case 'strength': return {title:'Короткая силовая',tag:'Движение · обычный запас сил',lead:'У тебя есть время для одной тренировки до 15 минут.',steps:['Открой готовую силовую тренировку.','Выбери удобный для себя темп.','После занятия отметь, подходит ли тебе такой формат.'],fallback:'Если времени стало меньше, вернись к навигатору и выбери «до 5 минут».',asset:placeholder('strength')};
+        case 'strength': return {title:'Короткая силовая',tag:'Движение · обычный запас сил',lead:a.context==='work'?'Между рабочими задачами есть до 15 минут для одной тренировки.':'У тебя есть время для одной тренировки до 15 минут.',steps:['Открой готовую силовую тренировку.','Выбери удобный для себя темп.','После занятия отметь, подходит ли тебе такой формат.'],fallback:'Если времени стало меньше, вернись к навигатору и выбери «до 5 минут».',asset:placeholder('strength')};
         case 'soft': return {title:'Мягкое движение',tag:'Движение · мало сил',lead:'Можно выбрать спокойный формат до 15 минут.',steps:['Открой готовую мягкую тренировку или мобильность.','Ориентируйся на самочувствие в процессе.','Если сегодня хочется отдыха, перенеси тренировку.'],fallback:'При сильной усталости можно выбрать отдых вместо тренировки.',asset:placeholder('soft')};
         case 'dynamic': return {title:'Хочется двигаться активнее',tag:'Движение · много сил',lead:'Готовый более динамичный вариант до 15 минут.',steps:['Открой короткую динамичную тренировку.','Выбери комфортный темп.','Сохрани сценарий, если захочешь повторить.'],fallback:'Если обстоятельства изменились, выбери мягкий вариант или паузу.',asset:placeholder('dynamic')};
         case 'familyMove': return {title:'Движение внутри общего дня',tag:'Движение · близкие',lead:'Отдельное время бывает сложно найти, когда есть общие дела.',steps:['Посмотри, какая прогулка или совместный выход уже есть в планах.','Предложи близким пойти вместе или используй часть пути для движения.','Вернись сюда в следующий занятый день.'],fallback:'Если прогулки сегодня нет, можно выбрать другое доступное время.',asset:null};
@@ -159,13 +160,16 @@
       const action=e.target.closest('[data-action]')?.dataset.action;if(!action||!current)return;
       if(action==='material'&&current.plan.asset){document.querySelector('#dialog-title').textContent=current.plan.asset.label;document.querySelector('#dialog-copy').textContent=current.plan.asset.description;dialog.showModal();}
       if(action==='alternative'){alternativeIndex=(alternativeIndex+1)%alternatives.length;render(alternatives[alternativeIndex],current.a);}
-      if(action==='save'){try{const saved=JSON.parse(localStorage.getItem('sekta-demo-plans')||'[]');saved.unshift({id:current.id,title:current.plan.title,at:new Date().toISOString()});localStorage.setItem('sekta-demo-plans',JSON.stringify(saved.slice(0,10)));document.querySelector('#feedback').textContent='План сохранён в этом браузере.';}catch{document.querySelector('#feedback').textContent='Не удалось сохранить план в этом браузере.';}}
+      if(action==='save'){try{const saved=JSON.parse(localStorage.getItem('sekta-demo-plans')||'[]');saved.unshift({id:current.id,title:current.plan.title,a:current.a});localStorage.setItem('sekta-demo-plans',JSON.stringify(saved.slice(0,10)));renderSaved();document.querySelector('#feedback').textContent='План сохранён в этом браузере.';}catch{document.querySelector('#feedback').textContent='Не удалось сохранить план в этом браузере.';}}
       if(action==='edit')form.scrollIntoView({behavior:'smooth',block:'start'});
     });
     document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
     document.querySelector('#scenario-list').innerHTML=presets.map(p=>`<button class="scenario" type="button" data-id="${p.id}"><small>${escapeHTML(p.tag)}</small><strong>${escapeHTML(p.title)}</strong></button>`).join('');
     document.querySelector('#scenario-list').addEventListener('click',e=>{const id=e.target.closest('[data-id]')?.dataset.id;const preset=presets.find(p=>p.id===id);if(!preset)return;const a={...v(),...preset,pain:!!preset.pain,sleepy:!!preset.sleepy};setForm(a);alternatives=[id,...choose(a).filter(s=>s!==id)];alternativeIndex=0;render(id,a);});
+    function renderSaved(){let saved=[];try{saved=JSON.parse(localStorage.getItem('sekta-demo-plans')||'[]');}catch{}document.querySelector('#saved-list').innerHTML=saved.length?saved.map((p,i)=>`<button class="scenario" type="button" data-saved="${i}"><small>Сохранённый план</small><strong>${escapeHTML(p.title)}</strong></button>`).join(''):'<p class="sub">Здесь появятся планы, которые ты сохранишь.</p>';}
+    document.querySelector('#saved-list').addEventListener('click',e=>{const index=e.target.closest('[data-saved]')?.dataset.saved;if(index===undefined)return;try{const p=JSON.parse(localStorage.getItem('sekta-demo-plans')||'[]')[Number(index)];if(!p)return;setForm(p.a);alternatives=[p.id,...choose(p.a).filter(id=>id!==p.id)];alternativeIndex=0;render(p.id,p.a);}catch{}});
+    renderSaved();
     updateEnergy();
   })();
   </script>
