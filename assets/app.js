@@ -68,7 +68,7 @@
   }
   const today = () => new Date().toLocaleDateString('sv-SE');
   const candidates = (meal, a) => recipes.filter(recipe => recipe.meals.includes(meal) && recipe.total <= limit(a.time));
-  const dailyKey = a => `sekta-meals-v1-${today()}-${a.time}`;
+  const dailyKey = a => `sekta-meals-v2-${today()}-${a.time}`;
   function saveDailyMeals(a, map) {try{localStorage.setItem(dailyKey(a),JSON.stringify(map))}catch{}}
   function dailyMeals(a) {
     const available = Object.fromEntries(mealOrder.map(meal => [meal,candidates(meal,a)]));
@@ -96,7 +96,11 @@
     if (signs[fraction]) return whole ? `${whole} ${signs[fraction]}` : signs[fraction];
     return String(value).replace('.',',');
   };
-  function ingredientList(rows,n) {return `<ul class="ingredients">${rows.map(([name,amount,unit])=>`<li><span>${escape(name)}</span><strong>${unitQuantity(amount,n)} ${escape(unit)}</strong></li>`).join('')}</ul>`;}
+  function ingredientList(rows,n) {
+    const forms={лист:['лист','листа','листов'],кусочек:['кусочек','кусочка','кусочков'],зубчик:['зубчик','зубчика','зубчиков'],веточка:['веточка','веточки','веточек']};
+    const label=(unit,value)=>{if(!forms[unit])return unit;const last=value%10,teens=value%100;return forms[unit][Number.isInteger(value)&&last===1&&teens!==11?0:Number.isInteger(value)&&last>=2&&last<=4&&(teens<12||teens>14)?1:Number.isInteger(value)?2:1]};
+    return `<ul class="ingredients">${rows.map(([name,amount,unit])=>`<li><span>${escape(name)}</span><strong>${unitQuantity(amount,n)} ${escape(label(unit,amount*n))}</strong></li>`).join('')}</ul>`;
+  }
   function recipeMarkup(recipe,n=1) {
     const prep = recipe.prep ? `<details class="prep" open><summary>${escape(recipe.prep.title)}</summary><p class="muted">${escape(recipe.prep.time)}</p><h4>Для лука</h4>${ingredientList(recipe.prep.ingredients,n)}<p class="muted">${escape(recipe.prep.pantry)}</p><ol>${recipe.prep.steps.map(x=>`<li>${escape(x)}</li>`).join('')}</ol></details>` : '';
     return `<article class="recipe-detail"><img class="recipe-photo" src="assets/recipes/${recipe.image}" alt="${escape(recipe.title)}" loading="lazy"><div class="recipe-copy"><div class="recipe-meta">На кухне до ${recipe.hands} мин · Всего около ${recipe.total} мин · ${n} ${n===1?'порция':n<5?'порции':'порций'}</div><h3>${escape(recipe.title)}</h3><p>${escape(recipe.intro)}</p><h4>Ингредиенты</h4>${ingredientList(recipe.ingredients,n)}${recipe.pantry?`<p class="muted">${escape(recipe.pantry)}</p>`:''}<h4>Приготовление</h4><ol>${recipe.steps.map(x=>`<li>${escape(x)}</li>`).join('')}</ol>${prep}${recipe.note?`<p class="note">${escape(recipe.note)}</p>`:''}${n>1&&!recipe.note?'<p class="muted">Для нескольких порций может понадобиться больше времени и посуды.</p>':''}</div></article>`;
