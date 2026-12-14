@@ -114,7 +114,7 @@
     const genericRest = (a) => ({title:a.sleepy?'Сегодня можно выбрать сон или отдых':'Сейчас можно выбрать паузу',tag:'Отдых',lead:a.time==='5'?'На паузу сейчас есть несколько минут. Сон можно выбрать, когда появится возможность.':'У тебя есть время, а сил мало. План на сегодня может состоять из отдыха.',steps:['Оставь доступное время для отдыха или сна, если это возможно.','Вернись к навигатору в другой день и выбери действие по состоянию.'],fallback:'Даже если полноценно отдохнуть сейчас не получается, тренировку можно перенести.',asset:null});
     function choose(a){
       if(a.need==='move' && a.pain) return ['pain'];
-      if((a.need==='move'||a.need==='rest') && a.energy==='low' && a.sleepy) return ['rest','soft'];
+      if((a.need==='move'||a.need==='rest') && a.energy==='low' && a.sleepy) return ['rest'];
       if(a.need==='rest') return ['rest','week'];
       if(a.context==='corporate') return ['corporate'];
       if(a.need==='food') return a.context==='family' && a.time!=='5'?['familyFood','pantry']:['pantry','familyFood'];
