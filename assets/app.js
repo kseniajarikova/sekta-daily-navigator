@@ -177,27 +177,21 @@
       ['#7b52b7','#bfa5f6','#ffe48c','#ffffff']
     ];
     const salvos=[
-      {at:0,x:.24,y:.35,c:0},{at:230,x:.73,y:.25,c:1},
-      {at:480,x:.48,y:.42,c:2},{at:750,x:.83,y:.53,c:3},
-      {at:1080,x:.16,y:.57,c:1},{at:1450,x:.58,y:.25,c:0}
+      {at:0,x:.50,y:.31,c:0},{at:520,x:.29,y:.48,c:1},
+      {at:1040,x:.71,y:.39,c:3}
     ];
     const particles=[];
     let startTime=0;
     function burst(s){
       const x=width*s.x,y=height*s.y;
-      const scale=Math.max(.55,Math.min(1.15,Math.min(width,height)/660));
+      const radius=Math.min(width*.32,height*.23,230);
       const colors=palette[s.c];
-      for(let i=0;i<42;i++){
-        const a=Math.PI*2*i/42+(Math.random()-.5)*.08;
-        const speed=(110+Math.random()*145)*scale*(i%4===0?.7:1);
+      for(let i=0;i<88;i++){
+        const a=Math.PI*2*i/88+(Math.random()-.5)*.035;
+        const speed=radius*(1.65+Math.random()*.45)*(i%3===0?.62:1);
         particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-          color:colors[i%colors.length],age:0,life:650+Math.random()*550,
-          size:i%7===0?2.7:1.3+Math.random()*.8});
-      }
-      for(let i=0;i<10;i++){
-        const a=Math.random()*Math.PI*2,speed=(45+Math.random()*100)*scale;
-        particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-          color:colors[i%colors.length],age:0,life:350+Math.random()*300,size:1.1});
+          color:colors[i%colors.length],age:0,life:1000+Math.random()*400,
+          size:i%7===0?3:1.5+Math.random()});
       }
     }
     function frame(time){
@@ -225,7 +219,7 @@
           ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(currentX,currentY,3.5,0,Math.PI*2);ctx.fill();
         }else if(!s.burst){s.burst=true;burst(s)}
       }
-      ctx.globalCompositeOperation='lighter';
+      ctx.globalCompositeOperation='source-over';
       const step=dt/1000;
       for(let i=particles.length-1;i>=0;i--){
         const p=particles[i];
@@ -236,8 +230,8 @@
         p.vx*=Math.pow(.987,dt/16);p.vy=p.vy*Math.pow(.987,dt/16)+65*step;
         ctx.globalAlpha=Math.pow(1-p.age/p.life,.75);
         ctx.strokeStyle=p.color;ctx.fillStyle=p.color;ctx.lineWidth=p.size;
-        ctx.shadowColor=p.color;ctx.shadowBlur=3;
-        ctx.beginPath();ctx.moveTo(oldX,oldY);ctx.lineTo(p.x,p.y);ctx.stroke();
+        ctx.shadowColor=p.color;ctx.shadowBlur=0;
+        ctx.beginPath();ctx.moveTo(p.x-p.vx*.065,p.y-p.vy*.065);ctx.lineTo(p.x,p.y);ctx.stroke();
         if(p.age<120||p.age>p.life*.7){
           ctx.beginPath();ctx.arc(p.x,p.y,p.size*.75,0,Math.PI*2);ctx.fill();
         }
