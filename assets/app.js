@@ -5,17 +5,17 @@
   const dialog = document.querySelector('#recipe-dialog');
   const recipes = window.SEKTA_RECIPES;
   const videos = {
-    wall:{title:'Пауза у стены',minutes:2,level:1,kind:'mobility',course:'Care',src:'2bc9f9d5-1f8e-4ca8-a458-d9207e37dc37',url:'6pBZ51QgdtSMjwLSc14ByT'},
-    mobility:{title:'Подвижность стоя',minutes:6,level:1,kind:'mobility',course:'Care',src:'c2d443be-e98d-45f4-8415-f72e952ab631',url:'q4oeT9Gj83Lovm7xFfUqJM'},
-    steps:{title:'Кардио с шагами',minutes:7,level:2,kind:'cardio',course:'Care',src:'c4dcc290-2d54-491b-93b2-c2989682c0fa',url:'qiWPWCpkU1QNXvnpAkJHZd'},
-    shoulders:{title:'Плечи и руки',minutes:8,level:1,kind:'mobility',course:'Для мам',src:'c56261c5-d35b-4444-8603-13cc1114d4c8',url:'qnFDF9H7UJjaTLYTXR3xQd'},
-    breathing:{title:'Подвижность и дыхание',minutes:9,level:1,kind:'breathing',course:'Care',src:'7a0db408-4468-48c5-b761-8071555a3076',url:'g5aazPBdNnuCJda6W14xZY'},
-    bed:{title:'Мягкое движение лёжа',minutes:12,level:1,kind:'mobility',course:'Для мам',src:'990f6e37-d7c2-4955-b99f-1a942192c7f8',url:'jUepfKhreamXvYGbbsUBzj'},
-    sh1:{title:'Функциональная тренировка',minutes:10,level:2,kind:'strength',course:'SuperHuman 1',src:'aad8cc36-abc9-487f-9b4b-d0722e5dd6df',url:'n6BYerrQ3Cm5xkkFjZm2Xn'},
-    base:{title:'Кардио-силовая с вариантами',minutes:10,level:4,kind:'cardio',course:'Basefit',src:'479b553b-73b7-481b-8ac6-91be634b4f64',url:'9QRwC75qHm7KgJ58eveTz7'},
-    dumbbells:{title:'Силовая с гантелями',minutes:8,level:2,kind:'strength',course:'SuperHuman 3',equipment:true,src:'93bd5085-3941-4a7b-94e3-be65540d9677',url:'jf89E2EVjShhD1RVSE1hPR'},
-    sh3cardio:{title:'Кардио без инвентаря',minutes:7,level:3,kind:'cardio',course:'SuperHuman 3',src:'2d860c8c-5196-42fc-a617-fe495170693d',url:'6C3yGBAAEgX1U8vRSN3r3n'},
-    hiit:{title:'ВИИТ с вариантами упражнений',minutes:18,level:4,kind:'cardio',course:'Basefit',src:'6efa9067-6f3c-4076-8fe8-9ae1e6d5d7e3',url:'eGQGrhA6qMKqs5VL1gMWrH'}
+    wall:{title:'Пауза у стены',minutes:2,level:1,kind:'mobility',course:'Care',src:'tnW6e9GxofUN2WcVSy4VdJ',url:'tnW6e9GxofUN2WcVSy4VdJ'},
+    mobility:{title:'Подвижность стоя',minutes:6,level:1,kind:'mobility',course:'Care',src:'8rY7z5cXSnbNiiHzZZyqV7',url:'8rY7z5cXSnbNiiHzZZyqV7'},
+    steps:{title:'Кардио с шагами',minutes:7,level:2,kind:'cardio',course:'Care',src:'ju7xsFfeYmuQmYq1hZztkK',url:'ju7xsFfeYmuQmYq1hZztkK'},
+    shoulders:{title:'Плечи и руки',minutes:8,level:1,kind:'mobility',course:'Для мам',src:'qbkL3B2LHUi6wktcEt82nZ',url:'qbkL3B2LHUi6wktcEt82nZ'},
+    breathing:{title:'Подвижность и дыхание',minutes:9,level:1,kind:'breathing',course:'Care',src:'62L5nabRDUuazJY2hn7So8',url:'62L5nabRDUuazJY2hn7So8'},
+    bed:{title:'Мягкое движение лёжа',minutes:12,level:1,kind:'mobility',course:'Для мам',src:'rg7RCMV78qrU7fMFHZTTPv',url:'rg7RCMV78qrU7fMFHZTTPv'},
+    sh1:{title:'Функциональная тренировка',minutes:10,level:2,kind:'strength',course:'SuperHuman 1',src:'nCwSwoDmgfEgCbakMi6DeQ',url:'nCwSwoDmgfEgCbakMi6DeQ'},
+    base:{title:'Кардио-силовая с вариантами',minutes:10,level:4,kind:'cardio',course:'Basefit',src:'cgRV6rKR9zKQqKpA52Jh17',url:'cgRV6rKR9zKQqKpA52Jh17'},
+    dumbbells:{title:'Силовая с гантелями',minutes:8,level:2,kind:'strength',course:'SuperHuman 3',equipment:true,src:'mSdAiGyLjUSws3KCS3cKNX',url:'mSdAiGyLjUSws3KCS3cKNX'},
+    sh3cardio:{title:'Кардио без инвентаря',minutes:7,level:3,kind:'cardio',course:'SuperHuman 3',src:'mPbgQgrpqWFN5EKNzZGxgH',url:'mPbgQgrpqWFN5EKNzZGxgH'},
+    hiit:{title:'ВИИТ с вариантами упражнений',minutes:18,level:4,kind:'cardio',course:'Basefit',src:'a6a3GmZ7DWTbDdE1LfwCA8',url:'a6a3GmZ7DWTbDdE1LfwCA8'}
   };
   const refs = {dec:'https://t.me/sektascience/753',january:'https://t.me/sektascience/225',routine:'https://t.me/sektascience/188',alcohol:'https://sxsprtscnc.ru/tpost/alcohol'};
   const $ = selector => document.querySelector(selector);
