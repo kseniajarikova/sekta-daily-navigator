@@ -26,6 +26,7 @@
   const limit = time => ({5:5,15:15,30:30,45:45})[time] || 15;
   let state = null;
   let progressTimer;
+  let fireworksFrame=0;
 
   function read() {
     return {focus:selected('focus'),context:selected('context'),time:selected('time'),energy:selected('energy'),meals:[...form.querySelectorAll('input[name="meal"]:checked')].map(x=>x.value),people:Math.min(6,Math.max(1,Number($('#people').value)||1)),experience:selected('experience'),equipment:$('#equipment').checked,pain:$('#pain').checked,sleepy:$('#sleepy').checked};
@@ -146,7 +147,110 @@
   function progressKey() {return `sekta-plan-v2-${new Date().toLocaleDateString('sv-SE')}-${signatures(state.a)}`;}
   function restoreChecks() {let checks=[];try{checks=JSON.parse(localStorage.getItem(progressKey())||'[]')}catch{}result.querySelectorAll('[data-check]').forEach((el,i)=>{el.checked=!!checks[i]});updateProgress();}
   function updateProgress() {const boxes=[...result.querySelectorAll('[data-check]')],done=boxes.filter(x=>x.checked).length;const node=$('#check-progress');if(node)node.textContent=`Готово ${done} из ${boxes.length}. Отмечайте только то, что подошло сегодня.`;}
-  function celebrate() {document.querySelector('.celebration')?.remove();const el=document.createElement('div');el.className='celebration';el.setAttribute('role','status');el.innerHTML='<div class="celebration-card"><strong>План сложился✨</strong><p>Вы отметили все шаги.</p></div>';const card=el.firstElementChild;for(let i=0;i<22;i++){const spark=document.createElement('span');spark.className='spark';spark.setAttribute('aria-hidden','true');spark.textContent=i%3?'✦':'✳';const angle=Math.PI*2*i/22, radius=125+(i%4)*16;spark.style.setProperty('--x',`${Math.cos(angle)*radius}px`);spark.style.setProperty('--y',`${Math.sin(angle)*radius}px`);card.append(spark)}document.body.append(el);clearTimeout(progressTimer);progressTimer=setTimeout(()=>el.remove(),2200);}
+  function celebrate() {
+    document.querySelector('.celebration')?.remove();
+    cancelAnimationFrame(fireworksFrame);
+    clearTimeout(progressTimer);
+    const layer=document.createElement('div');
+    layer.className='celebration';
+    layer.setAttribute('role','status');
+    layer.innerHTML='<canvas aria-hidden="true"></canvas><span class="celebration-message">План сложился! Вы отметили все шаги.</span>';
+    document.body.append(layer);
+    const canvas=layer.querySelector('canvas');
+    const ctx=canvas.getContext('2d');
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cleanup=()=>{cancelAnimationFrame(fireworksFrame);window.removeEventListener('resize',size);layer.remove()};
+    if(!ctx||reduced){progressTimer=setTimeout(cleanup,1800);return}
+    let width=0,height=0;
+    function size(){
+      width=window.innerWidth;height=window.innerHeight;
+      const ratio=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+    }
+    size();
+    window.addEventListener('resize',size);
+    const palette=[
+      ['#3265c7','#86d8fa','#f0c0ff','#ffffff'],
+      ['#c23881','#ff8bb3','#fbd67a','#fff5d6'],
+      ['#2b9e91','#87e5d4','#f4c9fc','#ffffff'],
+      ['#7b52b7','#bfa5f6','#ffe48c','#ffffff']
+    ];
+    const salvos=[
+      {at:0,x:.24,y:.35,c:0},{at:220,x:.73,y:.25,c:1},
+      {at:480,x:.48,y:.42,c:2},{at:730,x:.83,y:.53,c:3},
+      {at:990,x:.16,y:.57,c:1},{at:1260,x:.55,y:.20,c:0},
+      {at:1590,x:.37,y:.31,c:3},{at:1880,x:.70,y:.43,c:2},
+      {at:2180,x:.28,y:.22,c:1},{at:2440,x:.80,y:.28,c:0}
+    ];
+    const particles=[];
+    let startTime=0;
+    function burst(s){
+      const x=width*s.x,y=height*s.y;
+      const scale=Math.max(.55,Math.min(1.15,Math.min(width,height)/660));
+      const colors=palette[s.c];
+      for(let i=0;i<88;i++){
+        const a=Math.PI*2*i/88+(Math.random()-.5)*.08;
+        const speed=(115+Math.random()*190)*scale*(i%4===0?.7:1);
+        particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+          color:colors[i%colors.length],age:0,life:1050+Math.random()*850,
+          size:i%7===0?2.7:1.3+Math.random()*.8});
+      }
+      for(let i=0;i<35;i++){
+        const a=Math.random()*Math.PI*2,speed=(45+Math.random()*100)*scale;
+        particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+          color:colors[i%colors.length],age:0,life:500+Math.random()*650,size:1.1});
+      }
+    }
+    function frame(time){
+      if(!startTime)startTime=time;
+      const elapsed=time-startTime;
+      const dt=Math.min(35,elapsed-(frame.previous||0));
+      frame.previous=elapsed;
+      ctx.clearRect(0,0,width,height);
+      ctx.globalCompositeOperation='source-over';
+      for(const s of salvos){
+        const age=elapsed-s.at;
+        if(age<0)continue;
+        const flight=430;
+        const x=width*s.x,y=height*s.y;
+        if(age<flight){
+          const p=age/flight;
+          const fromX=width*(.5+(s.x-.5)*.3);
+          const currentX=fromX+(x-fromX)*p;
+          const currentY=height+(y-height)*p;
+          const tail=60*Math.max(.55,Math.min(1,width/550));
+          ctx.strokeStyle=palette[s.c][1];ctx.lineWidth=2.5;
+          ctx.shadowColor=palette[s.c][1];ctx.shadowBlur=12;
+          ctx.beginPath();ctx.moveTo(currentX,currentY);
+          ctx.lineTo(currentX-(x-fromX)*.06,currentY+tail);ctx.stroke();
+          ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(currentX,currentY,3.5,0,Math.PI*2);ctx.fill();
+        }else if(!s.burst){s.burst=true;burst(s)}
+      }
+      ctx.globalCompositeOperation='lighter';
+      const step=dt/1000;
+      for(let i=particles.length-1;i>=0;i--){
+        const p=particles[i];
+        p.age+=dt;
+        if(p.age>=p.life){particles.splice(i,1);continue}
+        const oldX=p.x,oldY=p.y;
+        p.x+=p.vx*step;p.y+=p.vy*step;
+        p.vx*=Math.pow(.987,dt/16);p.vy=p.vy*Math.pow(.987,dt/16)+65*step;
+        ctx.globalAlpha=Math.pow(1-p.age/p.life,.75);
+        ctx.strokeStyle=p.color;ctx.fillStyle=p.color;ctx.lineWidth=p.size;
+        ctx.shadowColor=p.color;ctx.shadowBlur=7;
+        ctx.beginPath();ctx.moveTo(oldX,oldY);ctx.lineTo(p.x,p.y);ctx.stroke();
+        if(p.age<120||p.age>p.life*.7){
+          ctx.beginPath();ctx.arc(p.x,p.y,p.size*.75,0,Math.PI*2);ctx.fill();
+        }
+      }
+      ctx.globalAlpha=1;ctx.shadowBlur=0;
+      if(elapsed<4900)fireworksFrame=requestAnimationFrame(frame);
+      else cleanup();
+    }
+    fireworksFrame=requestAnimationFrame(frame);
+    progressTimer=setTimeout(cleanup,5100);
+  }
   function render(scroll=true) {
     const a=state.a;
     state.movementOptions=suitableVideos(a);
