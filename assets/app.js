@@ -108,7 +108,7 @@
   }
   function videoMarkup(id) {
     const v = videos[id];
-    return `<div class="workout"><div class="recipe-meta">${escape(v.course)} · ${v.minutes} мин · сложность ${v.level}</div><h3>${escape(v.title)}</h3><div class="video"><iframe src="https://kinescope.io/embed/${v.src}" title="${escape(v.title)}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div><a class="video-link" href="https://kinescope.io/${v.url}" target="_blank" rel="noopener noreferrer">Открыть видео отдельно ↗</a></div>`;
+    return `<div class="workout"><div class="recipe-meta">${escape(v.course)} · ${v.minutes} мин · сложность ${v.level}</div><h3>${escape(v.title)}</h3><div class="video"><iframe src="https://kinescope.io/embed/${v.src}" title="${escape(v.title)}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div><p class="video-help">Если видео долго загружается или не воспроизводится, попробуйте другой браузер. Иногда помогает включить или выключить программу для маршрутизации интернет-трафика.</p><a class="video-link" href="https://kinescope.io/${v.url}" target="_blank" rel="noopener noreferrer">Открыть видео отдельно ↗</a></div>`;
   }
   function reference(name,key) {return `<a class="source-link" href="${refs[key]}" target="_blank" rel="noopener noreferrer">${escape(name)} ↗</a>`;}
   function movement(a, options, index) {
@@ -164,7 +164,7 @@
     let width=0,height=0;
     function size(){
       width=window.innerWidth;height=window.innerHeight;
-      const ratio=Math.min(window.devicePixelRatio||1,2);
+      const ratio=Math.min(window.devicePixelRatio||1,1.5);
       canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
       ctx.setTransform(ratio,0,0,ratio,0,0);
     }
@@ -177,11 +177,9 @@
       ['#7b52b7','#bfa5f6','#ffe48c','#ffffff']
     ];
     const salvos=[
-      {at:0,x:.24,y:.35,c:0},{at:220,x:.73,y:.25,c:1},
-      {at:480,x:.48,y:.42,c:2},{at:730,x:.83,y:.53,c:3},
-      {at:990,x:.16,y:.57,c:1},{at:1260,x:.55,y:.20,c:0},
-      {at:1590,x:.37,y:.31,c:3},{at:1880,x:.70,y:.43,c:2},
-      {at:2180,x:.28,y:.22,c:1},{at:2440,x:.80,y:.28,c:0}
+      {at:0,x:.24,y:.35,c:0},{at:230,x:.73,y:.25,c:1},
+      {at:480,x:.48,y:.42,c:2},{at:750,x:.83,y:.53,c:3},
+      {at:1080,x:.16,y:.57,c:1},{at:1450,x:.58,y:.25,c:0}
     ];
     const particles=[];
     let startTime=0;
@@ -189,17 +187,17 @@
       const x=width*s.x,y=height*s.y;
       const scale=Math.max(.55,Math.min(1.15,Math.min(width,height)/660));
       const colors=palette[s.c];
-      for(let i=0;i<88;i++){
-        const a=Math.PI*2*i/88+(Math.random()-.5)*.08;
-        const speed=(115+Math.random()*190)*scale*(i%4===0?.7:1);
+      for(let i=0;i<42;i++){
+        const a=Math.PI*2*i/42+(Math.random()-.5)*.08;
+        const speed=(110+Math.random()*145)*scale*(i%4===0?.7:1);
         particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-          color:colors[i%colors.length],age:0,life:1050+Math.random()*850,
+          color:colors[i%colors.length],age:0,life:650+Math.random()*550,
           size:i%7===0?2.7:1.3+Math.random()*.8});
       }
-      for(let i=0;i<35;i++){
+      for(let i=0;i<10;i++){
         const a=Math.random()*Math.PI*2,speed=(45+Math.random()*100)*scale;
         particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-          color:colors[i%colors.length],age:0,life:500+Math.random()*650,size:1.1});
+          color:colors[i%colors.length],age:0,life:350+Math.random()*300,size:1.1});
       }
     }
     function frame(time){
@@ -212,7 +210,7 @@
       for(const s of salvos){
         const age=elapsed-s.at;
         if(age<0)continue;
-        const flight=430;
+        const flight=270;
         const x=width*s.x,y=height*s.y;
         if(age<flight){
           const p=age/flight;
@@ -238,18 +236,18 @@
         p.vx*=Math.pow(.987,dt/16);p.vy=p.vy*Math.pow(.987,dt/16)+65*step;
         ctx.globalAlpha=Math.pow(1-p.age/p.life,.75);
         ctx.strokeStyle=p.color;ctx.fillStyle=p.color;ctx.lineWidth=p.size;
-        ctx.shadowColor=p.color;ctx.shadowBlur=7;
+        ctx.shadowColor=p.color;ctx.shadowBlur=3;
         ctx.beginPath();ctx.moveTo(oldX,oldY);ctx.lineTo(p.x,p.y);ctx.stroke();
         if(p.age<120||p.age>p.life*.7){
           ctx.beginPath();ctx.arc(p.x,p.y,p.size*.75,0,Math.PI*2);ctx.fill();
         }
       }
       ctx.globalAlpha=1;ctx.shadowBlur=0;
-      if(elapsed<4900)fireworksFrame=requestAnimationFrame(frame);
+      if(elapsed<3100)fireworksFrame=requestAnimationFrame(frame);
       else cleanup();
     }
     fireworksFrame=requestAnimationFrame(frame);
-    progressTimer=setTimeout(cleanup,5100);
+    progressTimer=setTimeout(cleanup,3300);
   }
   function render(scroll=true) {
     const a=state.a;
