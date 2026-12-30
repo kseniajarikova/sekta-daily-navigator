@@ -17,7 +17,7 @@
     sh3cardio:{title:'Кардио без инвентаря',minutes:7,level:3,kind:'cardio',course:'SuperHuman 3',src:'mPbgQgrpqWFN5EKNzZGxgH',url:'mPbgQgrpqWFN5EKNzZGxgH'},
     hiit:{title:'ВИИТ с вариантами упражнений',minutes:18,level:4,kind:'cardio',course:'Basefit',src:'a6a3GmZ7DWTbDdE1LfwCA8',url:'a6a3GmZ7DWTbDdE1LfwCA8'}
   };
-  const refs = {dec:'https://t.me/sektascience/753',january:'https://t.me/sektascience/225',routine:'https://t.me/sektascience/188',alcohol:'https://sxsprtscnc.ru/tpost/alcohol'};
+  const refs = {january:'https://t.me/sektascience/225',alcohol:'https://sxsprtscnc.ru/tpost/alcohol'};
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const selected = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
@@ -28,8 +28,130 @@
   let progressTimer;
   let fireworksFrame=0;
 
+  const scenarios=[
+  {
+    "id": "sleep",
+    "label": "Сбился режим сна",
+    "context": "ordinary",
+    "time": "15",
+    "energy": "low",
+    "focus": "rest",
+    "meal": "breakfast",
+    "title": "Вечер без спешки",
+    "body": "Выберите время, когда закончите дела. Оставьте перед сном немного времени на спокойное занятие.",
+    "task": "Выбрать время для отдыха перед сном"
+  },
+  {
+    "id": "back",
+    "label": "Снова на работу",
+    "context": "work",
+    "time": "30",
+    "energy": "medium",
+    "focus": "all",
+    "meal": "lunch",
+    "title": "Пауза в рабочем дне",
+    "body": "Посмотрите, когда заканчивается первый созвон. Запланируйте после него короткую разминку и оставьте в расписании время на обед.",
+    "task": "Поставить перерыв в календарь",
+    "video": "steps"
+  },
+  {
+    "id": "home",
+    "label": "Дети дома",
+    "context": "family",
+    "time": "30",
+    "energy": "medium",
+    "focus": "all",
+    "meal": "dinner"
+  },
+  {
+    "id": "cold",
+    "label": "На улице холодно и темно",
+    "context": "ordinary",
+    "time": "30",
+    "energy": "medium",
+    "focus": "all",
+    "meal": "dinner",
+    "title": "Движение дома",
+    "body": "Если выходить не хочется, можно подвигаться дома. Выберите удобное место и включите короткую тренировку. А к ужину можно сделать горячий чай.",
+    "task": "Выбрать время для движения дома",
+    "video": "steps"
+  },
+  {
+    "id": "tired",
+    "label": "Мало сил",
+    "context": "ordinary",
+    "time": "15",
+    "energy": "low",
+    "focus": "all",
+    "meal": "dinner"
+  },
+  {
+    "id": "desk",
+    "label": "Весь день за компьютером",
+    "context": "work",
+    "time": "15",
+    "energy": "low",
+    "focus": "all",
+    "meal": "breakfast",
+    "title": "Передышка для плеч и спины",
+    "body": "Между задачами отойдите от экрана. Если хочется подвигаться, попробуйте комплекс для плеч и рук.",
+    "task": "Сделать перерыв без экрана",
+    "video": "shoulders"
+  },
+  {
+    "id": "easy",
+    "label": "Не хочется готовить",
+    "context": "ordinary",
+    "time": "15",
+    "energy": "low",
+    "focus": "food",
+    "meal": "breakfast",
+    "title": "Завтрак без плиты",
+    "body": "Если есть готовая гречка, добавьте к ней творог и ягоды. Можно обойтись и без крупы, а к творогу подать фрукт и орехи.",
+    "task": "Собрать завтрак из того, что есть дома"
+  },
+  {
+    "id": "sweet",
+    "label": "Постоянно тянет на сладкое",
+    "context": "ordinary",
+    "time": "30",
+    "energy": "medium",
+    "focus": "food",
+    "meal": "lunch",
+    "title": "Оставьте место для десерта",
+    "body": "Вспомните, когда вы в последний раз ели. Если проголодались, выберите обед или перекус. А если хочется именно сладкого, выберите десерт, который вам нравится.",
+    "task": "Выделить время на обед или перекус"
+  },
+  {
+    "id": "return",
+    "label": "Возвращаюсь после перерыва",
+    "context": "ordinary",
+    "time": "15",
+    "energy": "low",
+    "focus": "all",
+    "meal": "breakfast",
+    "title": "Вернитесь в своём темпе",
+    "body": "Начните с короткой разминки. Вспомните, когда раньше было удобно заниматься, и выберите время для следующей тренировки.",
+    "task": "Выбрать день для следующего занятия",
+    "video": "mobility"
+  },
+  {
+    "id": "start",
+    "label": "Хочу начать с нуля",
+    "context": "ordinary",
+    "time": "15",
+    "energy": "low",
+    "focus": "all",
+    "meal": "breakfast",
+    "title": "Начните с одного действия",
+    "body": "Выберите что-то одно на сегодня. Можно начать с простого завтрака или пары минут движения, если позволяет самочувствие. Подумайте, что из этого удобно повторять.",
+    "task": "Выбрать одно действие на завтра",
+    "video": "wall"
+  }
+];
+  const preset=a=>scenarios.find(s=>s.id===a.scenario && s.context===a.context);
   function read() {
-    return {focus:selected('focus'),context:selected('context'),time:selected('time'),energy:selected('energy'),meals:[...form.querySelectorAll('input[name="meal"]:checked')].map(x=>x.value),people:Math.min(6,Math.max(1,Number($('#people').value)||1)),experience:selected('experience'),equipment:$('#equipment').checked,pain:$('#pain').checked,sleepy:$('#sleepy').checked};
+    return {scenario:form.dataset.scenario,focus:selected('focus'),context:selected('context'),time:selected('time'),energy:selected('energy'),meals:[...form.querySelectorAll('input[name="meal"]:checked')].map(x=>x.value),people:Math.min(6,Math.max(1,Number($('#people').value)||1)),experience:selected('experience'),equipment:$('#equipment').checked,pain:$('#pain').checked,sleepy:$('#sleepy').checked};
   }
   function syncForm() {
     const context = selected('context');
@@ -39,6 +161,7 @@
     $('#meal-field').hidden = false;
   }
   function fillForm(a) {
+    form.dataset.scenario=a.scenario||'';
     for (const name of ['focus','context','time','energy','experience']) {
       const control = form.querySelector(`input[name="${name}"][value="${a[name]}"]`);
       if (control) control.checked = true;
@@ -64,6 +187,8 @@
       a.context === 'work' ? ['steps','sh1','shoulders','mobility','dumbbells','wall'] :
       ['sh1','steps','dumbbells','shoulders','mobility','wall'];
     const found = order.filter(allowed);
+    const preferred=preset(a)?.video;
+    if(found.includes(preferred)) found.unshift(found.splice(found.indexOf(preferred),1)[0]);
     if (a.context === 'corporate') return found.filter(id => videos[id].level <= 2);
     return found;
   }
@@ -117,33 +242,40 @@
     if (a.focus === 'rest') return {title:'Пауза в расписании',lead:'Сегодня отдых — подходящий выбор.',body:'<p>По возможности выделите время для отдыха. Не нужно навёрстывать пропущенную тренировку.</p>'};
     if (!options.length) return {title:'Небольшая пауза',lead:'Сейчас для тренировки нет подходящего окна.',body:'<p>Отложите видео и вернитесь, когда появится время.</p>'};
     const id = options[index % options.length];
-    return {title:videos[id].title,lead:a.context==='corporate'?'Если утром есть силы, выберите короткую тренировку. Перед праздником ничего не нужно «отрабатывать».':a.energy==='low'?'Мягкая тренировка, которую легко начать.':'Готовая тренировка для вашего свободного времени.',body:videoMarkup(id),swap:options.length>1};
+    return {title:videos[id].title,lead:a.context==='corporate'?'Если утром есть силы, выберите короткую тренировку. Перед застольем ничего не нужно «отрабатывать».':a.energy==='low'?'Мягкая тренировка, которую легко начать.':'Готовая тренировка для вашего свободного времени.',body:videoMarkup(id),swap:options.length>1};
   }
   function food(a, map) {
     if(!a.meals.length) return {title:'Выберите приём пищи',lead:'Отметьте завтрак, обед или ужин в ответах выше.',body:''};
     const n=a.context==='family'?a.people:1;
     const cards=a.meals.map(meal => {
       const recipe=recipes.find(item => item.id===map[meal]);
-      if(!recipe) return `<div class="subcard meal-card"><h4>${mealNames[meal]}</h4><p>На ${mealNames[meal].toLowerCase()} пока нет блюда, которое укладывается в выбранное время. Увеличьте окно приготовления или проверьте домашние запасы: замороженные овощи, бобовые, салатный микс.</p>${reference('Как пережить декабрь','routine')}</div>`;
+      if(!recipe && a.scenario==='tired' && meal==='dinner') return '<div class="subcard meal-card"><h4>Ужин без готовки</h4><p>Соберите бутерброд из ржаного хлеба, творожного сыра, готовой сельди и огурца.</p><label class="task"><input type="checkbox" data-check="meal-dinner"><span>Собрать простой ужин</span></label></div>';
+      if(!recipe) return `<div class="subcard meal-card"><h4>${mealNames[meal]}</h4><p>На ${mealNames[meal].toLowerCase()} пока нет блюда, которое укладывается в выбранное время. Увеличьте окно приготовления или проверьте домашние запасы: замороженные овощи, бобовые, салатный микс.</p>${reference('После праздников','january')}</div>`;
       const alternatives=candidates(meal,a).filter(item => item.id===recipe.id || !Object.entries(map).some(([other,id]) => other!==meal && id===item.id));
       return `<div class="meal-card"><div class="block-top"><h4>${mealNames[meal]}</h4>${alternatives.length>1?`<button type="button" class="text-button" data-swap-meal="${meal}">Другое блюдо ↻</button>`:''}</div>${recipeMarkup(recipe,n)}<label class="task"><input type="checkbox" data-check="meal-${meal}"><span>Приготовить ${mealNames[meal].toLowerCase()}</span></label></div>`;
     }).join('');
     const hasRecipe=a.meals.some(meal=>map[meal]);
-    return {title:a.meals.length>1?'Блюда на сегодня':mealNames[a.meals[0]],lead:a.meals.length>1?'Подходящие блюда различаются и сохраняются на сегодня. Если времени не хватит, покажем это в карточке.':!hasRecipe?'Для выбранного времени подходящего рецепта пока нет.':n>1?`Ингредиенты рассчитаны на ${n} ${n===1?'порцию':n<5?'порции':'порций'}.`:'Рецепт на одну порцию.',body:cards};
+    return {title:a.meals.length>1?'Блюда на сегодня':mealNames[a.meals[0]],lead:a.meals.length>1?'Подходящие блюда различаются и сохраняются на сегодня. Если времени не хватит, покажем это в карточке.':!hasRecipe && a.scenario==='tired' && a.meals.includes('dinner')?'Можно обойтись без плиты.':!hasRecipe?'Для выбранного времени подходящего рецепта пока нет.':n>1?`Ингредиенты рассчитаны на ${n} ${n===1?'порцию':n<5?'порции':'порций'}.`:'Рецепт на одну порцию.',body:cards};
   }
   function partyLife() {
-    return {title:'Корпоратив без потерь 🙂',lead:'Как подготовиться, провести праздничный вечер и следующий день.',body:`<div class="subcard"><h4>До</h4><p>Подготовьте одежду и проверьте дорогу заранее — в конце декабря вероятны пробки. Оставьте время на сборы, завтрак и обед. Если нужен перекус перед выходом, не пропускайте его: лучше не приходить на мероприятие с сильным чувством голода.</p><label class="task"><input type="checkbox" data-check="party-before"><span>Оставить время на сборы и поесть как обычно</span></label></div><div class="subcard"><h4>Во время</h4><div class="switcher" role="group" aria-label="Формат встречи"><button class="secondary" type="button" data-party="buffet" aria-pressed="true">Фуршет</button><button class="secondary" type="button" data-party="table" aria-pressed="false">Общий стол</button></div><div id="party-copy"><p>Посмотрите, что есть на столе, и соберите тарелку из того, что хочется попробовать.</p><p>Ориентир: половина тарелки — овощи, четверть — белковое блюдо, четверть — крупы, цельнозерновой хлеб или картофель.</p><p>Если удобно, уделите еде 15–30 минут, а затем возвращайтесь к общению, танцам или играм. Пропорции можно менять под доступные блюда и свой аппетит.</p></div><figure class="party-example" id="party-example" hidden><img src="assets/party-plate-new-year.webp" alt="Пример новогодней тарелки: рыба, картофель, овощи и немного оливье; рядом стакан газированной воды" loading="lazy"></figure><p>Держите рядом воду. Если выбираете алкоголь, помните: безопасной порции нет, и не пить — это тоже нормально. Мы рассказывали о тренде на отказ от алкоголя <a href="https://t.me/sektascience/964" target="_blank" rel="noopener noreferrer">в посте канала Sex Sport Science</a>.</p><label class="task"><input type="checkbox" data-check="party-during"><span>Выбрать еду, напитки и занятие по душе</span></label></div><div class="subcard"><h4>После</h4><p>Вернитесь к обычному режиму питания и питья. Если на мероприятии был алкоголь, тренировку на следующий день лучше сделать лёгкой или отложить. Действуйте по самочувствию: можно отдохнуть или прогуляться в комфортном темпе.</p><label class="task"><input type="checkbox" data-check="party-after"><span>Выбрать отдых или прогулку по самочувствию</span></label></div><div class="source">${reference('Как пережить декабрь','routine')}${reference('Алкоголь и тренировки','alcohol')}</div>`};
+    return {title:'Застолье без спешки',lead:'Что можно сделать до встречи, за столом и на следующий день.',body:`<div class="subcard"><h4>До</h4><p>Ешьте как обычно. Если до застолья ещё далеко, а вы уже проголодались, можно перекусить.</p><label class="task"><input type="checkbox" data-check="party-before"><span>Поесть в привычное время</span></label></div><div class="subcard"><h4>Во время</h4><div class="switcher" role="group" aria-label="Формат встречи"><button class="secondary" type="button" data-party="buffet" aria-pressed="true">Фуршет</button><button class="secondary" type="button" data-party="table" aria-pressed="false">Общий стол</button></div><div id="party-copy"><p>Посмотрите, что есть на столе, и соберите тарелку из того, что хочется попробовать.</p><p>Ориентир: половина тарелки — овощи, четверть — белковое блюдо, четверть — крупы, цельнозерновой хлеб или картофель.</p><p>Если удобно, уделите еде 15–30 минут, а затем возвращайтесь к общению, танцам или играм. Пропорции можно менять под доступные блюда и свой аппетит.</p></div><figure class="party-example" id="party-example" hidden><img src="assets/party-plate-new-year.webp" alt="Пример новогодней тарелки: рыба, картофель, овощи и немного оливье; рядом стакан газированной воды" loading="lazy"></figure><p>Держите рядом воду. Если выбираете алкоголь, помните: безопасной порции нет, и не пить — это тоже нормально. Мы рассказывали о тренде на отказ от алкоголя <a href="https://t.me/sektascience/964" target="_blank" rel="noopener noreferrer">в посте канала Sex Sport Science</a>.</p><label class="task"><input type="checkbox" data-check="party-during"><span>Выбрать еду, напитки и занятие по душе</span></label></div><div class="subcard"><h4>После</h4><p>Вернитесь к обычному режиму питания и питья. Если на мероприятии был алкоголь, тренировку на следующий день лучше сделать лёгкой или отложить. Действуйте по самочувствию: можно отдохнуть или прогуляться в комфортном темпе.</p><label class="task"><input type="checkbox" data-check="party-after"><span>Выбрать отдых или прогулку по самочувствию</span></label></div><div class="source">${reference('После праздников','january')}${reference('Алкоголь и тренировки','alcohol')}</div>`};
   }
   function life(a) {
+    const s=preset(a);
+    if(s?.title && (s.id==='sleep'||(!a.sleepy && a.focus!=='rest' && !(a.pain && ['cold','return','desk','back'].includes(s.id))))){
+      const [lead,...rest]=s.body.split(/(?<=\.) /);
+      const link=s.id==='sweet'?'<a class="source-link" href="https://sxsprtscnc.ru/tpost/healthy-sweets" target="_blank" rel="noopener noreferrer">О сладостях ↗</a>':'';
+      return {title:s.title,lead,body:(rest.length?'<p>'+escape(rest.join(' '))+'</p>':'')+link,task:s.task};
+    }
     if (a.context==='corporate') return partyLife();
-    if (a.context==='changed') return {title:'Оставьте одно главное дело',lead:'Планы изменились. Их можно пересмотреть.',body:`<p>Выберите одну задачу, которую действительно нужно завершить сегодня. Остальное перенесите на другой день или уберите из списка. Если времени на движение не нашлось, воспользуйтесь коротким вариантом из плана.</p>${reference('Декабрьское бинго','dec')}`};
-    if (a.context==='family') return {title:'Договоритесь о времени вместе',lead:'Прогулка или совместный ужин могут стать общим делом.',body:`<p>Предложите близким конкретное время прогулки или совместного ужина. Если собраться всей семьёй сложно, выберите короткий вариант, который подходит сегодня.</p>${reference('Декабрьское бинго','dec')}`};
-    if (a.context==='pet') return {title:'Прогулка уже есть в расписании',lead:'Можно связать движение с прогулкой с питомцем.',body:`<p>Выберите посильный маршрут: вокруг дома или до парка. Не нужно специально удлинять прогулку, если времени или сил мало.</p>${reference('Декабрьское бинго','dec')}`};
+    if (a.context==='changed') return {title:'Оставьте одно главное дело',lead:'Планы изменились. Их можно пересмотреть.',body:`<p>Выберите одну задачу, которую действительно нужно завершить сегодня. Остальное перенесите на другой день или уберите из списка. Если времени на движение не нашлось, воспользуйтесь коротким вариантом из плана.</p>${reference('После праздников','january')}`};
+    if (a.context==='family') return {title:'Договоритесь о времени вместе',lead:'Прогулка или совместный ужин могут стать общим делом.',body:`<p>Предложите близким конкретное время прогулки или совместного ужина. Если собраться всей семьёй сложно, выберите короткий вариант, который подходит сегодня.</p>${reference('После праздников','january')}`};
+    if (a.context==='pet') return {title:'Прогулка уже есть в расписании',lead:'Можно связать движение с прогулкой с питомцем.',body:`<p>Выберите посильный маршрут: вокруг дома или до парка. Не нужно специально удлинять прогулку, если времени или сил мало.</p>${reference('После праздников','january')}`};
     if (a.sleepy || a.focus==='rest') return {title:'Оставьте место для отдыха',lead:'Отдых может быть частью плана на день.',body:`<p>По возможности освободите немного времени для сна или спокойной паузы. Вернуться к обычному ритму можно без попытки наверстать всё сразу.</p>${reference('После праздников','january')}`};
-    if (a.context==='work') return {title:'Выберите одно окно в расписании',lead:'Действие легче выполнить, когда у него есть определённое место в расписании.',body:`<p>Найдите паузу между рабочими задачами, чтобы подвигаться или поесть. Если созвон затянется, перенесите действие на другое время.</p>${reference('Как пережить декабрь','routine')}`};
-    return {title:'Оставьте место для приятного',lead:'В декабре можно не заполнять всё свободное время делами.',body:`<p>Разрешите себе остановиться. Выберите одно приятное занятие: прогулку, встречу с близкими или спокойный вечер. Остальное может подождать.</p>${reference('Декабрьское бинго','dec')}`};
+    if (a.context==='work') return {title:'Выберите одно окно в расписании',lead:'Действие легче выполнить, когда у него есть определённое место в расписании.',body:`<p>Найдите паузу между рабочими задачами, чтобы подвигаться или поесть. Если созвон затянется, перенесите действие на другое время.</p>${reference('После праздников','january')}`};
+    return {title:'Оставьте место для приятного',lead:'В январе можно не заполнять всё свободное время делами.',body:`<p>Разрешите себе остановиться. Выберите одно приятное занятие: прогулку, встречу с близкими или спокойный вечер. Остальное может подождать.</p>${reference('После праздников','january')}`};
   }
-  function signatures(a) {return `${a.context}-${a.focus}-${a.time}-${a.energy}-${a.meals.join(',')}-${a.people}-${a.experience}-${a.equipment}-${a.pain}-${a.sleepy}`;}
+  function signatures(a) {return `${a.scenario?a.scenario+"-":""}${a.context}-${a.focus}-${a.time}-${a.energy}-${a.meals.join(',')}-${a.people}-${a.experience}-${a.equipment}-${a.pain}-${a.sleepy}`;}
   function progressKey() {return `sekta-plan-v2-${new Date().toLocaleDateString('sv-SE')}-${signatures(state.a)}`;}
   function restoreChecks() {let checks=[];try{checks=JSON.parse(localStorage.getItem(progressKey())||'[]')}catch{}result.querySelectorAll('[data-check]').forEach((el,i)=>{el.checked=!!checks[i]});updateProgress();}
   function updateProgress() {const boxes=[...result.querySelectorAll('[data-check]')],done=boxes.filter(x=>x.checked).length;const node=$('#check-progress');if(node)node.textContent=`Готово ${done} из ${boxes.length}. Отмечайте только то, что подошло сегодня.`;}
@@ -258,20 +390,19 @@
     const blocks=[['move','Движение',movement(a,state.movementOptions,state.indices.move)],['food','Еда',food(a,state.mealMap)],['life','День без гонки',life(a)]];
     if (a.focus==='food') blocks.sort((x,y)=>x[0]==='food'?-1:y[0]==='food'?1:0);
     if (a.focus==='rest') blocks.sort((x,y)=>x[0]==='life'?-1:y[0]==='life'?1:0);
-    result.innerHTML=`<div class="section-kicker">Ваш план</div><h2>${a.context==='corporate'?'Сегодня корпоратив':'Что подходит сегодня'}</h2><p class="lead">Выберите один шаг сейчас. К остальным можно вернуться позже.</p>${blocks.map(([id,label,block])=>`<section class="plan-block" aria-label="${label}"><div class="block-top"><span class="block-label">${label}</span>${block.swap?`<button type="button" class="text-button" data-swap="${id}">Другой вариант ↻</button>`:''}</div><h3>${escape(block.title)}</h3><p>${escape(block.lead)}</p>${block.body}${id==='food'||id==='life'&&a.context==='corporate'?'':`<label class="task"><input type="checkbox" data-check="${id}"><span>${id==='move'?'Выбрать подходящий вариант движения или отдыха':'Выбрать один посильный шаг на сегодня'}</span></label>`}</section>`).join('')}<p class="check-progress" id="check-progress" role="status"></p><div class="actions"><button class="secondary" type="button" data-action="save">Сохранить план</button><button class="text-button" type="button" data-action="edit">Изменить ответы и донастроить план</button></div><p class="muted" id="feedback" role="status"></p>`;
+    result.innerHTML=`<div class="section-kicker">Ваш план</div><h2>${escape(preset(a)?.label||(a.context==='corporate'?'Сегодня застолье':'Что подходит сегодня'))}</h2><p class="lead">Выберите один шаг сейчас. К остальным можно вернуться позже.</p>${blocks.map(([id,label,block])=>`<section class="plan-block" aria-label="${label}"><div class="block-top"><span class="block-label">${label}</span>${block.swap?`<button type="button" class="text-button" data-swap="${id}">Другой вариант ↻</button>`:''}</div><h3>${escape(block.title)}</h3><p>${escape(block.lead)}</p>${block.body}${id==='food'||id==='life'&&a.context==='corporate'?'':`<label class="task"><input type="checkbox" data-check="${id}"><span>${id==='move'?'Выбрать подходящий вариант движения или отдыха':escape(block.task||'Выбрать один посильный шаг на сегодня')}</span></label>`}</section>`).join('')}<p class="check-progress" id="check-progress" role="status"></p><div class="actions"><button class="secondary" type="button" data-action="save">Сохранить план</button><button class="text-button" type="button" data-action="edit">Изменить ответы и донастроить план</button></div><p class="muted" id="feedback" role="status"></p>`;
     restoreChecks();
     if(scroll) result.scrollIntoView({behavior:'smooth',block:'start'});
   }
   function createPlan(a) {state={a,indices:{move:0}};render();}
-  function renderSaved() {let saved=[];try{saved=JSON.parse(localStorage.getItem('sekta-saved-v2')||'[]')}catch{}$('#saved-list').innerHTML=saved.length?saved.map((entry,i)=>`<button type="button" class="scenario" data-saved="${i}"><small>Сохранённый план</small><strong>${escape(entry.a.context==='corporate'?'Корпоратив':entry.a.context==='family'?'День с близкими':'План на день')}</strong></button>`).join(''):'<p class="muted">Пока нет сохранённых планов.</p>';}
+  function renderSaved() {let saved=[];try{saved=JSON.parse(localStorage.getItem('sekta-saved-v2')||'[]')}catch{}$('#saved-list').innerHTML=saved.length?saved.map((entry,i)=>`<button type="button" class="scenario" data-saved="${i}"><small>Сохранённый план</small><strong>${escape(preset(entry.a)?.label||(entry.a.context==='corporate'?'Застолье':entry.a.context==='family'?'День с близкими':'План на день'))}</strong></button>`).join(''):'<p class="muted">Пока нет сохранённых планов.</p>';}
   function showRecipe(recipe,n) {$('#dialog-title').textContent=recipe.title;$('#dialog-people').value=n;dialog.dataset.recipe=recipe.id;$('#dialog-content').innerHTML=recipeMarkup(recipe,n);dialog.showModal();}
-  const scenarios=[['calls','Много созвонов','work','15','medium','all','lunch'],['office','День в офисе','work','5','low','all','lunch'],['home','Дети дома','family','30','medium','all','dinner'],['pet','Прогулка с питомцем','pet','15','low','all','dinner'],['tired','Мало сил','ordinary','15','low','all','dinner'],['plan','Планы изменились','changed','15','medium','all','dinner'],['meal','Нужно решить вопрос с едой','ordinary','30','medium','food','dinner'],['family','Ужин для близких','family','45','medium','food','dinner'],['party','Сегодня корпоратив','corporate','15','medium','all','breakfast'],['after','После праздников','ordinary','15','low','rest','breakfast']];
-  $('#scenario-list').innerHTML=scenarios.map(([id,label])=>`<button type="button" class="scenario" data-scenario="${id}"><small>Готовая ситуация</small><strong>${label}</strong></button>`).join('');
+  $('#scenario-list').innerHTML=scenarios.map(({id,label})=>`<button type="button" class="scenario" data-scenario="${id}"><small>Готовая ситуация</small><strong>${label}</strong></button>`).join('');
   $('#recipe-list').innerHTML=recipes.map(recipe=>`<button class="recipe-tile" type="button" data-recipe="${recipe.id}"><img src="assets/recipes/${recipe.image}" alt="" loading="lazy"><span class="recipe-meta">${recipe.meals.map(meal=>mealNames[meal].toLowerCase()).join(' · ')}<br>На кухне до ${recipe.hands} мин · всего ${recipe.total} мин</span><strong>${escape(recipe.title)}</strong><span>Открыть рецепт ↗</span></button>`).join('');
   $('#video-list').innerHTML=Object.entries(videos).filter(([id])=>id!=='wall').map(([id,v])=>`<button type="button" class="video-tile" data-video="${id}"><span>${escape(v.course)} · ${v.minutes} мин · сложность ${v.level}</span><strong>${escape(v.title)}</strong></button>`).join('');
-  form.addEventListener('change',()=>{$('#meal-feedback').textContent='';syncForm();});
+  form.addEventListener('change',event=>{if(event.target.name==='context') delete form.dataset.scenario;$('#meal-feedback').textContent='';syncForm();});
   form.addEventListener('submit',event=>{event.preventDefault();const a=read();if(!a.meals.length){$('#meal-feedback').textContent='Выберите хотя бы один приём пищи.';$('#meal-field').scrollIntoView({behavior:'smooth',block:'center'});return;}createPlan(a);});
-  $('#reset').addEventListener('click',()=>{HTMLFormElement.prototype.reset.call(form);$('#people').value=3;syncForm();result.innerHTML='<div class="section-kicker">Ваш план</div><h2>Соберём план на сегодня</h2><p class="lead">Ответьте на вопросы — здесь появятся варианты движения, идеи блюд и одно действие для заботы о себе на сегодня.</p>';form.scrollIntoView({behavior:'smooth'});});
+  $('#reset').addEventListener('click',()=>{HTMLFormElement.prototype.reset.call(form);delete form.dataset.scenario;state=null;$('#meal-feedback').textContent='';$('#people').value=3;syncForm();result.innerHTML='<div class="section-kicker">Ваш план</div><h2>Соберём план на сегодня</h2><p class="lead">Ответьте на вопросы — здесь появятся варианты движения, идеи блюд и одно действие для заботы о себе на сегодня.</p>';form.scrollIntoView({behavior:'smooth'});});
   result.addEventListener('change',event=>{if(!event.target.matches('[data-check]')||!state)return;const boxes=[...result.querySelectorAll('[data-check]')];try{localStorage.setItem(progressKey(),JSON.stringify(boxes.map(x=>x.checked)))}catch{}updateProgress();if(boxes.every(x=>x.checked)&&event.target.checked)celebrate()});
   result.addEventListener('click',event=>{
     const party=event.target.closest('[data-party]');
@@ -282,7 +413,7 @@
     const action=event.target.closest('[data-action]')?.dataset.action;if(action==='edit')form.scrollIntoView({behavior:'smooth'});
     if(action==='save'&&state){let saved=[];try{saved=JSON.parse(localStorage.getItem('sekta-saved-v2')||'[]')}catch{}saved.unshift({a:state.a,indices:state.indices});try{localStorage.setItem('sekta-saved-v2',JSON.stringify(saved.slice(0,10)));renderSaved();$('#feedback').textContent='План сохранён в этом браузере.'}catch{$('#feedback').textContent='Не удалось сохранить план в этом браузере.'}}
   });
-  $('#scenario-list').addEventListener('click',event=>{const id=event.target.closest('[data-scenario]')?.dataset.scenario;const item=scenarios.find(x=>x[0]===id);if(!item)return;const [, ,context,time,energy,focus,meal]=item;fillForm({...read(),context,time,energy,focus,meals:[meal],people:context==='family'?3:1,pain:false,sleepy:false,experience:'returning',equipment:false});createPlan(read());});
+  $('#scenario-list').addEventListener('click',event=>{const id=event.target.closest('[data-scenario]')?.dataset.scenario;const item=scenarios.find(x=>x.id===id);if(!item)return;const {context,time,energy,focus,meal}=item;fillForm({...read(),scenario:id,context,time,energy,focus,meals:[meal],people:context==='family'?3:1,experience:'returning',equipment:false});createPlan(read());});
   $('#saved-list').addEventListener('click',event=>{const index=Number(event.target.closest('[data-saved]')?.dataset.saved);if(!Number.isInteger(index))return;let saved=[];try{saved=JSON.parse(localStorage.getItem('sekta-saved-v2')||'[]')}catch{}const item=saved[index];if(!item)return;const a={...item.a,meals:item.a.meals||[item.a.meal||'dinner']};fillForm(a);state={a,indices:item.indices||{move:0}};render();});
   $('#recipe-list').addEventListener('click',event=>{const id=event.target.closest('[data-recipe]')?.dataset.recipe;const recipe=recipes.find(x=>x.id===id);if(recipe)showRecipe(recipe,read().context==='family'?read().people:1);});
   $('#dialog-people').addEventListener('change',()=>{const recipe=recipes.find(x=>x.id===dialog.dataset.recipe),n=Math.min(6,Math.max(1,Number($('#dialog-people').value)||1));$('#dialog-people').value=n;if(recipe)$('#dialog-content').innerHTML=recipeMarkup(recipe,n);});
